@@ -1,0 +1,153 @@
+/* Modal de análise completa. */
+/* MODAL DE ANÁLISE COMPLETA (SUPABASE) */
+.analysis-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(6 14 26 / 78%);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.analysis-modal-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: var(--shadow-hover);
+  animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.analysis-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.analysis-modal-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.analysis-modal-header h3 {
+  margin: 4px 0 0;
+  color: var(--heading);
+  font: 800 19px Manrope, sans-serif;
+  letter-spacing: -0.4px;
+}
+
+.analysis-modal-close {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  transition: color 0.18s;
+}
+
+.analysis-modal-close:hover {
+  color: var(--heading);
+}
+
+.analysis-modal-summary {
+  line-height: 1.6;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.analysis-modal-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.analysis-kpi-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.analysis-kpi-box span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.analysis-kpi-box strong {
+  color: var(--heading);
+  font: 800 18px Manrope, sans-serif;
+}
+
+.analysis-modal-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.analysis-loc-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.analysis-loc-box h4 {
+  margin: 0 0 8px;
+  color: var(--cyan);
+  font: 800 14px Manrope, sans-serif;
+}
+
+.analysis-loc-box p {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.analysis-modal-table-wrap h4 {
+  margin: 0 0 10px;
+  color: var(--heading);
+  font: 700 13.5px Manrope, sans-serif;
+}
+
+.analysis-modal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.analysis-modal-table th {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.analysis-modal-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+}

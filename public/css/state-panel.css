@@ -1,0 +1,168 @@
+/* Painel lateral do estado. */
+/* PAINEL LATERAL DO ESTADO */
+.map-detail-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.state-uf-badge {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0b1f33, #193e60);
+  color: #fff;
+  font: 800 14px Manrope, sans-serif;
+  letter-spacing: 0.5px;
+}
+
+[data-theme="dark"] .state-uf-badge {
+  background: linear-gradient(135deg, var(--cyan), #2874a6);
+  color: #071521;
+}
+
+.jn-trend-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 12px 0 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.jn-trend-banner.up {
+  background: rgb(239 83 80 / 12%);
+  border-color: rgb(239 83 80 / 30%);
+  color: var(--red);
+}
+
+.jn-trend-banner.stable {
+  background: rgb(255 202 40 / 15%);
+  border-color: rgb(255 202 40 / 35%);
+  color: var(--amber);
+}
+
+.jn-trend-banner.down {
+  background: rgb(38 166 154 / 12%);
+  border-color: rgb(38 166 154 / 30%);
+  color: var(--green);
+}
+
+.trend-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.jn-trend-banner strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jn-trend-banner small {
+  display: block;
+  font-size: 10.5px;
+  opacity: 0.9;
+}
+
+.map-summary-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.map-mini-kpi {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-alt);
+}
+
+.map-mini-kpi span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 3px;
+}
+
+.map-mini-kpi strong {
+  color: var(--heading);
+  font: 800 18px Manrope, sans-serif;
+  letter-spacing: -0.4px;
+}
+
+.map-disease-list {
+  display: grid;
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+}
+
+.map-disease-card {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.map-disease-card.is-active-disease {
+  border-color: var(--cyan);
+  background: rgb(34 184 199 / 8%);
+}
+
+.map-disease-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.map-disease-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--heading);
+  font-size: 11.5px;
+}
+
+.map-disease-cases {
+  font: 800 12.5px Manrope, sans-serif;
+  color: var(--heading);
+}
+
+.disease-bar-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.disease-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.map-disease-metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}

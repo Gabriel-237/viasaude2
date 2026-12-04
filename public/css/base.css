@@ -1,0 +1,101 @@
+/* Variáveis de tema, reset, tipografia e animações. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --navy: #0b1f33;
+  --navy-soft: #16344d;
+  --blue: #2874a6;
+  --cyan: #22b8c7;
+  --teal: #35a99a;
+  --ink: #203348;
+  --heading: #0b1f33;
+  --muted: #6f8091;
+  --line: #e4ebf1;
+  --line-soft: #eff4f8;
+  --surface: #ffffff;
+  --surface-alt: #f7fafd;
+  --canvas: #f2f6fa;
+  --badge-bg: #f1f5f9;
+  --green: #1f8a6b;
+  --red: #d45252;
+  --amber: #d98e2b;
+  --shadow: 0 10px 30px rgb(15 39 62 / 5%);
+  --shadow-hover: 0 16px 36px rgb(15 39 62 / 9%);
+  --chart-grid: #edf1f4;
+  --chart-axis: #8c9aa7;
+  --map-stroke: #ffffff;
+  --map-label-fill: #13263a;
+  --map-label-stroke: rgb(255 255 255 / 78%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #081523;
+  --navy-soft: #112840;
+  --blue: #46a0db;
+  --cyan: #26cadb;
+  --teal: #3ec7b6;
+  --ink: #dbe6f0;
+  --heading: #f1f6fb;
+  --muted: #8ea1b4;
+  --line: #1e3348;
+  --line-soft: #182b3e;
+  --surface: #0f2134;
+  --surface-alt: #142a40;
+  --canvas: #091522;
+  --badge-bg: #172e45;
+  --green: #38c499;
+  --red: #f06e6e;
+  --amber: #f2b04c;
+  --shadow: 0 12px 32px rgb(0 0 0 / 28%);
+  --shadow-hover: 0 18px 40px rgb(0 0 0 / 40%);
+  --chart-grid: #1b3146;
+  --chart-axis: #7f95aa;
+  --map-stroke: #0f2134;
+  --map-label-fill: #0f2134;
+  --map-label-stroke: rgb(255 255 255 / 72%);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgb(34 184 199 / 7%) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, rgb(40 116 166 / 6%) 0%, transparent 38%),
+    var(--canvas);
+  color: var(--ink);
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button, select {
+  font: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseBeacon {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.45; }
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.animate-in {
+  opacity: 0;
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards;
+}

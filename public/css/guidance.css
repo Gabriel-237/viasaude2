@@ -1,0 +1,99 @@
+/* Aba de alerta: prevenção e tratamento. */
+/* ABA DE ALERTA: PREVENÇÃO E TRATAMENTO */
+.guidance-panel {
+  padding: 20px 22px;
+  border-left: 4px solid var(--cyan);
+}
+
+.guidance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guidance-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guidance-badge-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgb(34 184 199 / 14%);
+  color: var(--cyan);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.guidance-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--badge-bg);
+  border: 1px solid var(--line);
+}
+
+.guidance-tab {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.guidance-tab.is-active {
+  background: var(--surface);
+  color: var(--heading);
+  box-shadow: 0 2px 6px rgb(11 31 51 / 10%);
+}
+
+.guidance-body {
+  padding-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.guidance-item {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.guidance-item strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  color: var(--heading);
+  font-size: 12px;
+}
+
+.guidance-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.guidance-item.is-alert {
+  border-color: rgb(212 82 82 / 30%);
+  background: rgb(212 82 82 / 7%);
+}
+
+.guidance-item.is-alert strong {
+  color: var(--red);
+}

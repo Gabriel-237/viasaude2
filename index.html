@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VigiaSaúde Brasil — Monitor Epidemiológico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/topbar.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/panels.css">
+  <link rel="stylesheet" href="/css/guidance.css">
+  <link rel="stylesheet" href="/css/kpis.css">
+  <link rel="stylesheet" href="/css/map.css">
+  <link rel="stylesheet" href="/css/state-panel.css">
+  <link rel="stylesheet" href="/css/charts.css">
+  <link rel="stylesheet" href="/css/table-history.css">
+  <link rel="stylesheet" href="/css/modal.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="VigiaSaúde Brasil">
+      <span class="brand-mark">+</span>
+      <span>VigiaSaúde<span class="brand-light">Brasil</span></span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="live-status-pill" id="live-status-pill" role="status" aria-live="polite">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="connection-status">Sincronizando…</span>
+      </div>
+
+      <button class="icon-pill-btn" id="refresh-data-btn" type="button" title="Sincronizar dados agora" aria-label="Sincronizar dados agora">
+        <span class="refresh-icon">↻</span>
+      </button>
+
+      <button class="icon-pill-btn" id="theme-toggle-btn" type="button" title="Alternar modo claro e escuro" aria-label="Alternar tema">
+        <span id="theme-icon">☾</span>
+        <span id="theme-label">Escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro animate-in" style="--delay: 0.04s">
+      <div>
+        <p class="eyebrow">VIGILÂNCIA EPIDEMIOLÓGICA · MINISTÉRIO DA SAÚDE / DATASUS</p>
+        <h1>Monitor de doenças e<br><span>tendências por estado</span></h1>
+      </div>
+
+      <div class="updated-pill">
+        <span class="pulse-ring"></span>
+        <span id="last-updated">Atualizando…</span>
+      </div>
+    </section>
+
+    <section class="panel filter-panel animate-in" style="--delay: 0.08s">
+      <div class="panel-heading">
+        <h2>Filtros e comparação territorial</h2>
+        <div class="sync-controls">
+          <label class="switch-label" title="Atualizar automaticamente a cada 60 segundos">
+            <input type="checkbox" id="auto-refresh-toggle" checked>
+            <span class="switch-slider"></span>
+            <span>Auto-sync 60s</span>
+          </label>
+        </div>
+      </div>
+
+      <form class="filters" id="comparison-form">
+        <label class="field">
+          <span>Doença / Agravo</span>
+          <select id="disease-select">
+            <option value="covid">COVID-19 (e-SUS Notifica)</option>
+            <option value="dengue">Dengue</option>
+            <option value="mpox">Mpox</option>
+            <option value="chikungunya">Chikungunya</option>
+            <option value="oropouche">Febre do Oropouche</option>
+            <option value="srag">SRAG</option>
+          </select>
+        </label>
+
+        <div class="field period-range-field">
+          <span>Período histórico (1950 – 2026)</span>
+          <div class="year-range-inputs">
+            <select id="year-start-select" aria-label="Ano inicial"></select>
+            <span class="range-sep">até</span>
+            <select id="year-end-select" aria-label="Ano final"></select>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Localidade A</span>
+          <select id="state-a-select"></select>
+        </label>
+
+        <label class="field">
+          <span>Localidade B</span>
+          <select id="state-b-select"></select>
+        </label>
+
+        <button class="button button-primary" type="submit"><span>+</span>Salvar análise</button>
+      </form>
+    </section>
+
+    <section class="section-block animate-in" style="--delay: 0.11s" aria-label="Prevenção e tratamento">
+      <article class="panel guidance-panel">
+        <div class="guidance-header">
+          <div class="guidance-title-group">
+            <span class="guidance-badge-icon" aria-hidden="true">+</span>
+            <div>
+              <p class="eyebrow" id="guidance-disease-tag">COVID-19 (E-SUS NOTIFICA)</p>
+              <h2 id="guidance-heading">Prevenção e tratamento: COVID-19 (e-SUS Notifica)</h2>
+            </div>
+          </div>
+
+          <div class="guidance-tabs" role="tablist" aria-label="Protocolo clínico">
+            <button type="button" class="guidance-tab is-active" role="tab" aria-selected="true" data-guidance-tab="prevention">Prevenção</button>
+            <button type="button" class="guidance-tab" role="tab" aria-selected="false" data-guidance-tab="treatment">Tratamento e Manejo</button>
+            <button type="button" class="guidance-tab" role="tab" aria-selected="false" data-guidance-tab="alerts">Sinais de Alerta</button>
+          </div>
+        </div>
+
+        <div class="guidance-body" id="guidance-content"></div>
+      </article>
+    </section>
+
+    <section class="section-block animate-in" style="--delay: 0.14s" aria-label="Resumo geral">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">VISÃO CONSOLIDADA</p>
+          <h2>Indicadores do recorte selecionado</h2>
+        </div>
+        <span class="period-label" id="active-period-badge">PERÍODO · 2020 – 2026</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-cyan">
+          <div class="kpi-top">
+            <span class="kpi-icon cyan" aria-hidden="true">↗</span>
+            <span class="kpi-caption">CASOS REGISTRADOS</span>
+          </div>
+          <p class="kpi-value" id="kpi-cases">0</p>
+          <p class="kpi-note" id="kpi-cases-note">Notificações acumuladas</p>
+        </article>
+
+        <article class="kpi-card kpi-green">
+          <div class="kpi-top">
+            <span class="kpi-icon green" aria-hidden="true">✓</span>
+            <span class="kpi-caption">RECUPERADOS</span>
+          </div>
+          <p class="kpi-value" id="kpi-recovered">0</p>
+          <p class="kpi-note">Alta clínica estimada</p>
+        </article>
+
+        <article class="kpi-card kpi-red">
+          <div class="kpi-top">
+            <span class="kpi-icon red" aria-hidden="true">!</span>
+            <span class="kpi-caption">ÓBITOS CONFIRMADOS</span>
+          </div>
+          <p class="kpi-value" id="kpi-deaths">0</p>
+          <p class="kpi-note">Encerramento por óbito</p>
+        </article>
+
+        <article class="kpi-card kpi-amber">
+          <div class="kpi-top">
+            <span class="kpi-icon amber" aria-hidden="true">%</span>
+            <span class="kpi-caption">TAXA DE LETALIDADE</span>
+          </div>
+          <p class="kpi-value" id="kpi-lethality">0,00%</p>
+          <p class="kpi-note">Óbitos sobre total de casos</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block animate-in" style="--delay: 0.18s" aria-label="Mapa epidemiológico por estado">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">PANORAMA NACIONAL</p>
+          <h2>Mapa epidemiológico por estado</h2>
+        </div>
+        <div class="map-mode-switch" role="group" aria-label="Modo de visualização do mapa">
+          <button type="button" class="mode-btn is-active" data-map-mode="trend">Tendência</button>
+          <button type="button" class="mode-btn" data-map-mode="region">Regiões</button>
+        </div>
+      </div>
+
+      <div class="map-grid">
+        <article class="panel map-panel">
+          <div class="chart-heading">
+            <div>
+              <p class="eyebrow">SITUAÇÃO ATUAL</p>
+              <h2><span id="map-disease-highlight">COVID-19</span> no Brasil</h2>
+            </div>
+
+            <div class="region-legend" id="legend-trend">
+              <span><i class="legend-dot trend-up"></i>Em alta</span>
+              <span><i class="legend-dot trend-stable"></i>Estável</span>
+              <span><i class="legend-dot trend-down"></i>Em queda</span>
+            </div>
+
+            <div class="region-legend hidden" id="legend-region">
+              <span><i class="legend-dot reg-norte"></i>Norte</span>
+              <span><i class="legend-dot reg-nordeste"></i>Nordeste</span>
+              <span><i class="legend-dot reg-centro"></i>Centro-Oeste</span>
+              <span><i class="legend-dot reg-sudeste"></i>Sudeste</span>
+              <span><i class="legend-dot reg-sul"></i>Sul</span>
+            </div>
+          </div>
+
+          <div class="jn-national-bar" aria-label="Resumo nacional de tendência">
+            <div class="jn-stat up">
+              <strong id="count-trend-up">0</strong>
+              <span>em alta</span>
+            </div>
+            <div class="jn-stat stable">
+              <strong id="count-trend-stable">0</strong>
+              <span>estáveis</span>
+            </div>
+            <div class="jn-stat down">
+              <strong id="count-trend-down">0</strong>
+              <span>em queda</span>
+            </div>
+          </div>
+
+          <div class="map-zoom-bar" role="group" aria-label="Zoom do mapa">
+            <span class="zoom-bar-label">Zoom:</span>
+            <button type="button" class="zoom-tab is-active" data-zoom-region="BR">Brasil</button>
+            <button type="button" class="zoom-tab" data-zoom-region="AP">Amapá (AP)</button>
+            <button type="button" class="zoom-tab" data-zoom-region="DF">Centro-Oeste / DF</button>
+            <button type="button" class="zoom-tab" data-zoom-region="NE">Nordeste</button>
+            <button type="button" class="zoom-tab" data-zoom-region="SE">Sudeste / Sul</button>
+          </div>
+
+          <div class="brazil-map-wrap">
+            <svg id="brazil-map" viewBox="0 0 600 600" role="img" aria-label="Mapa interativo do Brasil por estados">
+              <defs>
+                <filter id="state-elevate" x="-25%" y="-25%" width="150%" height="150%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#071828" flood-opacity="0.32"/>
+                </filter>
+              </defs>
+
+              <g id="brazil-map-viewport" class="map-viewport">
+                <g id="brazil-map-states" class="map-states">
+                  <polygon class="state-shape reg-norte" data-uf="RR" points="222.0,38.4 207.7,48.7 189.5,52.7 170.0,52.7 164.8,68.8 170.0,83.6 188.2,97.0 206.4,121.1 220.7,123.8 222.0,115.7 232.4,105.0 245.4,95.6 261.0,83.6 253.2,82.2 242.8,74.2 232.4,62.1 224.6,50.1" />
+                  <polygon class="state-shape reg-norte" data-uf="AP" points="331.2,50.1 340.3,74.2 349.4,91.6 346.8,107.7 327.3,123.8 318.2,101.0 320.8,87.6 323.4,78.2 326.0,68.8" />
+                  <polygon class="state-shape reg-norte" data-uf="AM" points="170.0,83.6 157.0,94.3 144.0,97.0 132.3,92.9 125.8,79.5 119.3,86.2 99.8,86.2 93.3,95.6 92.0,111.7 97.2,122.4 93.3,135.8 97.2,155.9 93.3,165.3 82.9,165.3 66.0,169.3 54.3,178.7 49.1,193.4 45.2,205.5 54.3,208.2 72.5,214.9 85.5,226.9 98.5,231.0 120.6,231.0 136.2,240.3 154.4,237.7 170.0,226.9 185.6,221.6 202.5,225.6 216.8,235.0 219.4,226.9 228.5,212.2 246.7,206.8 242.8,189.4 248.0,166.6 259.7,149.2 261.0,130.5 253.2,115.7 245.4,95.6 232.4,105.0 222.0,115.7 220.7,123.8 206.4,121.1 188.2,97.0" />
+                  <polygon class="state-shape reg-norte" data-uf="PA" points="327.3,123.8 318.2,101.0 320.8,87.6 323.4,78.2 292.2,78.2 274.0,80.9 261.0,83.6 245.4,95.6 253.2,115.7 261.0,130.5 259.7,149.2 248.0,166.6 242.8,189.4 246.7,206.8 284.4,210.9 292.2,232.3 326.0,237.7 349.4,235.0 358.5,216.2 374.1,202.8 375.4,186.7 392.3,170.7 400.1,149.2 404.0,123.8 391.0,118.4 378.0,119.7 370.2,113.0 357.2,109.0 346.8,107.7" />
+                  <polygon class="state-shape reg-norte" data-uf="AC" points="151.8,247.0 136.2,240.3 120.6,231.0 98.5,231.0 85.5,226.9 72.5,214.9 54.3,208.2 45.2,205.5 40.1,209.5 45.2,225.6 59.5,236.3 75.1,245.7 84.2,256.4 97.2,255.8 108.9,256.4 124.5,249.7 141.4,247.0" />
+                  <polygon class="state-shape reg-norte" data-uf="RO" points="216.8,293.9 202.5,289.9 185.6,279.2 170.0,273.8 154.4,259.1 151.8,247.0 136.2,240.3 154.4,237.7 170.0,226.9 185.6,221.6 202.5,225.6 216.8,235.0 210.3,247.0 206.4,259.1 214.2,276.5" />
+                  <polygon class="state-shape reg-norte" data-uf="TO" points="375.4,186.7 384.5,202.8 385.8,222.9 405.3,243.0 410.5,255.1 401.4,263.1 398.8,273.8 394.9,287.2 380.6,280.5 365.0,277.9 349.4,276.5 344.2,256.4 349.4,235.0 358.5,216.2 374.1,202.8" />
+                  <polygon class="state-shape reg-nordeste" data-uf="MA" points="404.0,123.8 417.0,126.4 427.4,141.2 439.1,142.5 453.4,145.2 458.6,146.5 445.6,169.3 439.1,189.4 430.0,209.5 427.4,224.3 405.3,243.0 385.8,222.9 384.5,202.8 375.4,186.7 400.1,149.2 392.3,170.7" />
+                  <polygon class="state-shape reg-nordeste" data-uf="PI" points="458.6,146.5 466.4,147.9 465.1,162.6 469.0,182.7 472.9,200.1 475.5,206.8 469.0,220.2 465.1,233.6 450.8,241.7 436.5,248.4 410.5,255.1 405.3,243.0 427.4,224.3 430.0,209.5 439.1,189.4 445.6,169.3" />
+                  <polygon class="state-shape reg-nordeste" data-uf="CE" points="466.4,147.9 475.5,147.9 488.5,150.6 501.5,158.6 510.6,169.3 518.4,173.3 511.9,180.0 502.8,190.8 501.5,206.8 495.0,213.5 482.0,210.9 475.5,206.8 472.9,200.1 469.0,182.7 465.1,162.6" />
+                  <polygon class="state-shape reg-nordeste" data-uf="RN" points="518.4,173.3 527.5,173.3 540.5,177.4 544.4,180.0 545.7,189.4 547.0,196.1 531.4,194.8 518.4,192.1 502.8,190.8 511.9,180.0" />
+                  <polygon class="state-shape reg-nordeste" data-uf="PB" points="547.0,196.1 549.6,201.5 548.3,209.5 536.6,206.8 521.0,206.8 501.5,206.8 502.8,190.8 518.4,192.1 531.4,194.8" />
+                  <polygon class="state-shape reg-nordeste" data-uf="PE" points="548.3,209.5 548.3,218.9 545.7,228.3 543.1,231.0 527.5,232.3 505.4,232.3 495.0,228.3 479.4,228.3 465.1,233.6 469.0,220.2 475.5,206.8 482.0,210.9 495.0,213.5 501.5,206.8 521.0,206.8 536.6,206.8" />
+                  <polygon class="state-shape reg-nordeste" data-uf="AL" points="543.1,231.0 539.2,237.7 534.0,245.7 528.8,249.7 509.3,239.0 505.4,232.3 527.5,232.3" />
+                  <polygon class="state-shape reg-nordeste" data-uf="SE" points="528.8,249.7 521.0,256.4 515.8,263.1 509.3,260.4 505.4,249.7 509.3,239.0" />
+                  <polygon class="state-shape reg-nordeste" data-uf="BA" points="515.8,263.1 510.6,269.8 501.5,283.2 496.3,295.3 495.0,310.0 493.7,328.8 492.4,346.2 485.9,354.2 476.8,350.2 470.3,331.5 462.5,320.7 449.5,316.7 433.9,300.6 423.5,299.3 405.3,296.6 402.7,283.2 398.8,273.8 401.4,263.1 410.5,255.1 436.5,248.4 450.8,241.7 465.1,233.6 479.4,228.3 495.0,228.3 505.4,232.3 509.3,239.0 505.4,249.7 509.3,260.4" />
+                  <polygon class="state-shape reg-centro" data-uf="MT" points="246.7,206.8 284.4,210.9 292.2,232.3 326.0,237.7 349.4,235.0 344.2,256.4 349.4,276.5 340.3,299.3 331.2,314.0 318.2,327.4 310.4,339.5 293.5,340.8 279.2,346.2 261.0,344.9 251.9,343.5 242.8,327.4 219.4,327.4 215.5,310.0 216.8,293.9 214.2,276.5 206.4,259.1 210.3,247.0 216.8,235.0 219.4,226.9 228.5,212.2" />
+                  <polygon class="state-shape reg-centro" data-uf="GO" points="405.3,296.6 402.7,283.2 398.8,273.8 394.9,287.2 380.6,280.5 365.0,277.9 349.4,276.5 340.3,299.3 331.2,314.0 318.2,327.4 310.4,339.5 326.0,352.9 339.0,375.7 355.9,367.6 371.5,358.3 384.5,350.2 394.9,336.8 397.5,320.7" />
+                  <polygon class="state-shape reg-centro" data-uf="MS" points="310.4,339.5 293.5,340.8 279.2,346.2 261.0,344.9 251.9,343.5 245.4,348.9 254.5,363.6 246.7,378.4 249.3,397.1 249.3,405.2 270.1,406.5 281.8,414.5 283.1,427.9 293.5,429.3 301.3,421.2 311.7,411.9 324.7,401.1 329.9,393.1 333.8,383.7 339.0,375.7 326.0,352.9" />
+                  <polygon class="state-shape reg-sudeste" data-uf="MG" points="405.3,296.6 423.5,299.3 433.9,300.6 449.5,316.7 462.5,320.7 470.3,331.5 476.8,350.2 470.3,360.9 462.5,373.0 457.3,383.7 465.1,391.8 456.0,395.8 443.0,403.8 430.0,406.5 420.9,409.2 410.5,413.2 396.2,403.8 392.3,390.4 385.8,378.4 367.6,377.0 352.0,378.4 339.0,375.7 355.9,367.6 371.5,358.3 384.5,350.2 394.9,336.8 397.5,320.7" />
+                  <polygon class="state-shape reg-sudeste" data-uf="ES" points="485.9,354.2 476.8,350.2 470.3,360.9 462.5,373.0 457.3,383.7 465.1,391.8 469.0,394.4 471.6,390.4 478.1,381.0 483.3,371.7 485.9,359.6" />
+                  <polygon class="state-shape reg-sudeste" data-uf="RJ" points="465.1,391.8 469.0,394.4 469.0,402.5 459.9,409.2 456.0,415.9 440.4,417.2 428.7,421.2 420.9,421.2 422.2,414.5 420.9,409.2 430.0,406.5 443.0,403.8 456.0,395.8" />
+                  <polygon class="state-shape reg-sudeste" data-uf="SP" points="420.9,421.2 414.4,425.3 400.1,432.0 387.1,441.3 378.0,448.0 368.9,438.7 357.2,432.0 348.1,422.6 332.5,413.2 318.2,410.5 311.7,411.9 324.7,401.1 329.9,393.1 333.8,383.7 339.0,375.7 352.0,378.4 367.6,377.0 385.8,378.4 392.3,390.4 396.2,403.8 410.5,413.2 420.9,409.2 422.2,414.5" />
+                  <polygon class="state-shape reg-sul" data-uf="PR" points="378.0,448.0 372.8,450.7 370.2,460.1 355.9,457.4 344.2,460.1 332.5,460.1 316.9,462.8 302.6,458.8 300.0,452.1 292.2,452.1 293.5,442.7 293.5,429.3 301.3,421.2 311.7,411.9 318.2,410.5 332.5,413.2 348.1,422.6 357.2,432.0 368.9,438.7" />
+                  <polygon class="state-shape reg-sul" data-uf="SC" points="370.2,460.1 370.2,469.5 371.5,478.9 367.6,490.9 355.9,501.6 345.5,492.3 332.5,488.2 323.4,481.5 302.6,472.2 303.9,465.5 302.6,458.8 316.9,462.8 332.5,460.1 344.2,460.1 355.9,457.4" />
+                  <polygon class="state-shape reg-sul" data-uf="RS" points="355.9,501.6 349.4,513.7 340.3,524.4 328.6,537.8 316.9,551.2 307.8,560.6 310.4,548.5 301.3,537.8 289.6,531.1 276.6,523.1 253.2,513.7 263.6,503.0 276.6,489.6 292.2,478.9 302.6,472.2 323.4,481.5 332.5,488.2 345.5,492.3" />
+                  <polygon class="state-shape reg-centro" data-uf="DF" points="374.1,316.7 387.1,316.7 387.1,324.1 374.1,324.1" />
+                </g>
+
+                <g id="brazil-map-labels" class="map-labels" aria-hidden="true">
+                  <text data-label-uf="RR" x="209" y="80">RR</text>
+                  <text data-label-uf="AP" x="333" y="94">AP</text>
+                  <text data-label-uf="AM" x="159" y="165">AM</text>
+                  <text data-label-uf="PA" x="317" y="154">PA</text>
+                  <text data-label-uf="AC" x="87" y="235">AC</text>
+                  <text data-label-uf="RO" x="186" y="253">RO</text>
+                  <text data-label-uf="TO" x="375" y="247">TO</text>
+                  <text data-label-uf="MA" x="413" y="182">MA</text>
+                  <text data-label-uf="PI" x="447" y="209">PI</text>
+                  <text data-label-uf="CE" x="487" y="179">CE</text>
+                  <text data-label-uf="RN" x="528" y="185">RN</text>
+                  <text data-label-uf="PB" x="526" y="201">PB</text>
+                  <text data-label-uf="PE" x="510" y="220">PE</text>
+                  <text data-label-uf="AL" x="527" y="238">AL</text>
+                  <text data-label-uf="SE" x="516" y="252">SE</text>
+                  <text data-label-uf="BA" x="461" y="280">BA</text>
+                  <text data-label-uf="MT" x="275" y="277">MT</text>
+                  <text data-label-uf="GO" x="361" y="325">GO</text>
+                  <text data-label-uf="MS" x="290" y="379">MS</text>
+                  <text data-label-uf="MG" x="422" y="357">MG</text>
+                  <text data-label-uf="ES" x="473" y="372">ES</text>
+                  <text data-label-uf="RJ" x="446" y="408">RJ</text>
+                  <text data-label-uf="SP" x="369" y="408">SP</text>
+                  <text data-label-uf="PR" x="330" y="439">PR</text>
+                  <text data-label-uf="SC" x="343" y="477">SC</text>
+                  <text data-label-uf="RS" x="308" y="510">RS</text>
+                  <text data-label-uf="DF" x="381" y="319" class="label-df">DF</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="panel map-detail-panel" aria-live="polite">
+          <div>
+            <div class="chart-heading">
+              <div>
+                <p class="eyebrow" id="map-state-region">REGIÃO SUDESTE</p>
+                <h2 id="map-state-name">São Paulo (SP)</h2>
+              </div>
+              <span class="state-uf-badge" id="map-state-uf">SP</span>
+            </div>
+
+            <div class="jn-trend-banner stable" id="map-trend-banner">
+              <span class="trend-arrow" id="map-trend-arrow">→</span>
+              <div>
+                <strong id="map-trend-label">Estabilidade epidemiológica</strong>
+                <small id="map-trend-delta">Variação de +2,4% no período</small>
+              </div>
+            </div>
+
+            <div class="map-summary-strip">
+              <div class="map-mini-kpi">
+                <span>Casos totais</span>
+                <strong id="map-total-cases">0</strong>
+              </div>
+              <div class="map-mini-kpi">
+                <span>Incidência / 100 mil</span>
+                <strong id="map-incidence-rate">0,0</strong>
+              </div>
+            </div>
+
+            <div class="map-disease-list" id="map-disease-list"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="charts-grid animate-in" style="--delay: 0.22s" aria-label="Análise gráfica">
+      <article class="panel chart-panel">
+        <div class="chart-heading">
+          <div>
+            <p class="eyebrow">COMPARAÇÃO ENTRE LOCALIDADES</p>
+            <h2>Casos por doença</h2>
+          </div>
+          <span class="chart-badge" id="bar-period-badge">2020 – 2026</span>
+        </div>
+
+        <div class="legend" id="bar-legend"></div>
+
+        <div class="canvas-wrap">
+          <canvas id="bar-chart" aria-label="Gráfico de barras comparando casos por doença"></canvas>
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="chart-heading">
+          <div>
+            <p class="eyebrow" id="line-disease-label">COVID-19</p>
+            <h2>Evolução mensal</h2>
+          </div>
+
+          <div class="legend">
+            <span><i class="legend-dot blue"></i><span id="line-legend-a">BR</span></span>
+            <span><i class="legend-dot teal"></i><span id="line-legend-b">SP</span></span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="line-chart" aria-label="Gráfico de linha mostrando evolução mensal"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="bottom-grid animate-in" style="--delay: 0.26s">
+      <article class="panel table-panel">
+        <div class="chart-heading">
+          <div>
+            <p class="eyebrow">DETALHAMENTO POR AGRAVO</p>
+            <h2>Tabela comparativa</h2>
+          </div>
+          <span class="chart-badge" id="table-period-badge">2020 – 2026</span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Doença / Agravo</th>
+                <th id="table-state-a">BR</th>
+                <th id="table-state-b">SP</th>
+                <th>Variação</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <aside class="panel history-panel" id="history-root" aria-label="Histórico de análises">
+        <p class="history-empty">Carregando histórico…</p>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span>VigiaSaúde Brasil · Monitor Epidemiológico</span>
+      <span>Fonte: Ministério da Saúde / OpenDataSUS / e-SUS Notifica (DATASUS)</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/data/states.js"></script>
+  <script src="/js/data/national-cases.js"></script>
+  <script src="/js/data/diseases.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/dataset.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/services/health-api.js"></script>
+  <script src="/js/services/history-api.js"></script>
+  <script src="/js/ui/theme.js"></script>
+  <script src="/js/ui/filters.js"></script>
+  <script src="/js/ui/guidance.js"></script>
+  <script src="/js/ui/toast.js"></script>
+  <script src="/js/ui/kpis.js"></script>
+  <script src="/js/ui/map.js"></script>
+  <script src="/js/ui/table.js"></script>
+  <script src="/js/ui/charts.js"></script>
+  <script src="/js/ui/history.js"></script>
+  <script src="/js/ui/modal.js"></script>
+  <script src="/js/ui/dashboard.js"></script>
+  <script src="/js/main.js"></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

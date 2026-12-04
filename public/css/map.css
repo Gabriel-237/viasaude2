@@ -1,0 +1,247 @@
+/* Mapa interativo e zoom. */
+/* MAPA INTERATIVO COESO COM ZOOM SUAVE */
+.map-mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--badge-bg);
+  border: 1px solid var(--line);
+}
+
+.mode-btn {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.mode-btn.is-active {
+  background: var(--surface);
+  color: var(--heading);
+  box-shadow: 0 2px 6px rgb(11 31 51 / 10%);
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.map-panel, .map-detail-panel {
+  padding: 20px 22px 20px;
+}
+
+#map-disease-highlight {
+  color: var(--cyan);
+}
+
+.region-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.region-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot.trend-up { background: #e87e7e; }
+.legend-dot.trend-stable { background: #efc85e; }
+.legend-dot.trend-down { background: #6ec4aa; }
+
+.legend-dot.reg-norte { background: #72c7b1; }
+.legend-dot.reg-nordeste { background: #ec9276; }
+.legend-dot.reg-centro { background: #f0cc63; }
+.legend-dot.reg-sudeste { background: #76b6eb; }
+.legend-dot.reg-sul { background: #a890da; }
+
+.jn-national-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.jn-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 2px 6px;
+  border-left: 3px solid transparent;
+}
+
+.jn-stat.up { border-left-color: #e47171; }
+.jn-stat.stable { border-left-color: #ecc04c; }
+.jn-stat.down { border-left-color: #62bca0; }
+
+.jn-stat strong {
+  font: 800 18px Manrope, sans-serif;
+  color: var(--heading);
+}
+
+.jn-stat span {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.map-zoom-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.zoom-bar-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.zoom-tab {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.zoom-tab:hover {
+  border-color: var(--cyan);
+  color: var(--heading);
+}
+
+.zoom-tab.is-active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #071928;
+}
+
+.brazil-map-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 6px 8px;
+  min-height: 430px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(circle at center, rgb(34 184 199 / 3%) 0%, transparent 72%);
+}
+
+#brazil-map {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  overflow: visible;
+}
+
+.map-viewport {
+  transform-origin: 0 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.state-shape {
+  fill: #7dc0eb;
+  stroke: var(--map-stroke);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.state-shape.reg-norte { fill: #75cab4; }
+.state-shape.reg-nordeste { fill: #ee967b; }
+.state-shape.reg-centro { fill: #f2cf68; }
+.state-shape.reg-sudeste { fill: #7ab9ec; }
+.state-shape.reg-sul { fill: #ac94dc; }
+
+#brazil-map.mode-region .state-shape.reg-norte:hover,
+#brazil-map.mode-region .state-shape.reg-norte.is-hovered { fill: #53b49b; }
+
+#brazil-map.mode-region .state-shape.reg-nordeste:hover,
+#brazil-map.mode-region .state-shape.reg-nordeste.is-hovered { fill: #e27858; }
+
+#brazil-map.mode-region .state-shape.reg-centro:hover,
+#brazil-map.mode-region .state-shape.reg-centro.is-hovered { fill: #e6bb42; }
+
+#brazil-map.mode-region .state-shape.reg-sudeste:hover,
+#brazil-map.mode-region .state-shape.reg-sudeste.is-hovered { fill: #569fda; }
+
+#brazil-map.mode-region .state-shape.reg-sul:hover,
+#brazil-map.mode-region .state-shape.reg-sul.is-hovered { fill: #8f72c9; }
+
+#brazil-map.mode-trend .state-shape.trend-up { fill: #ea8383; }
+#brazil-map.mode-trend .state-shape.trend-stable { fill: #f2cc65; }
+#brazil-map.mode-trend .state-shape.trend-down { fill: #72c7ad; }
+
+#brazil-map.mode-trend .state-shape.trend-up:hover,
+#brazil-map.mode-trend .state-shape.trend-up.is-hovered { fill: #dc6060; }
+
+#brazil-map.mode-trend .state-shape.trend-stable:hover,
+#brazil-map.mode-trend .state-shape.trend-stable.is-hovered { fill: #e5b73e; }
+
+#brazil-map.mode-trend .state-shape.trend-down:hover,
+#brazil-map.mode-trend .state-shape.trend-down.is-hovered { fill: #4fb093; }
+
+.state-shape:hover,
+.state-shape:focus-visible,
+.state-shape.is-hovered {
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  filter: url(#state-elevate);
+  outline: none;
+}
+
+.state-shape.is-selected {
+  stroke: var(--heading);
+  stroke-width: 1.8;
+}
+
+.map-labels text {
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  fill: var(--map-label-fill);
+  paint-order: stroke;
+  stroke: var(--map-label-stroke);
+  stroke-width: 2.1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  dominant-baseline: central;
+  letter-spacing: -0.2px;
+  pointer-events: none;
+}
+
+.map-labels .label-df {
+  font-size: 7px;
+  font-weight: 800;
+}
